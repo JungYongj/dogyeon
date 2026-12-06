@@ -2,7 +2,7 @@
 
 > 길을 보는 사람 — 대표 법무사 유현호 · 서울 종로3가
 
-🌐 **사이트 주소:** https://jungyongj.github.io/
+🌐 **사이트 주소:** https://jungyongj.github.io/dogyeon/
 
 ## 구성
 
