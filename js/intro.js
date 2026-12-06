@@ -15,7 +15,7 @@
     if (resizeHandler) window.removeEventListener('resize', resizeHandler);
     if (keyHandler) document.removeEventListener('keydown', keyHandler);
     setInert(false);
-    root.classList.remove('intro-on');
+    root.classList.remove('intro-on', 'intro-running');
     if (intro.parentNode) intro.parentNode.removeChild(intro);
     document.dispatchEvent(new CustomEvent('intro:done'));
   }
@@ -263,6 +263,7 @@
     ctx.fill();
   }
 
+  /* ---------- 걷는 사람 (코트 차림, 서류가방, 노을 역광 실루엣) ---------- */
   function drawWalker(t, z) {
     var s = scaleAt(z);
     var h = 1.74 * s;
@@ -349,7 +350,6 @@
     ctx.quadraticCurveTo(x, y0 - 0.84 * h, x + 0.125 * h, y0 - 0.8 * h);
     ctx.stroke();
   }
-
   function drawFlying(dt) {
     for (var i = 0; i < flying.length; i++) {
       var l = flying[i];
@@ -464,10 +464,12 @@
 
   // 건너뛰기
   var skip = intro.querySelector('.intro-skip');
-  if (skip) skip.addEventListener('click', function (ev) { ev.stopPropagation(); EXIT = 0.9; beginExit(); });
-  intro.addEventListener('click', function () { EXIT = 0.9; beginExit(); });
+  // 이미 나가는 중이면 무시 (진행 중에 EXIT 값을 바꾸면 화면이 튄다)
+  function skipNow() { if (exitAt !== null) return; EXIT = 0.9; beginExit(); }
+  if (skip) skip.addEventListener('click', function (ev) { ev.stopPropagation(); skipNow(); });
+  intro.addEventListener('click', skipNow);
   keyHandler = function (ev) {
-    if (ev.key === 'Escape' || ev.key === 'Enter' || ev.key === ' ') { EXIT = 0.9; beginExit(); }
+    if (ev.key === 'Escape' || ev.key === 'Enter' || ev.key === ' ') skipNow();
   };
   document.addEventListener('keydown', keyHandler);
 

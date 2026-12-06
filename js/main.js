@@ -19,26 +19,45 @@
 
   var SVG_NS = 'http://www.w3.org/2000/svg';
   var rows = {
-    far:  { seed: 7,  count: 46, base: 500, min: .55, max: .95, color: '#24402f', gap: null },
-    mid:  { seed: 21, count: 30, base: 610, min: 1.0, max: 1.6, color: '#183026', gap: [690, 860] },
-    near: { seed: 42, count: 16, base: 820, min: 2.2, max: 3.4, color: '#0c1912', gap: [560, 900] }
+    far:  { seed: 7,  count: 64, base: 500, min: .55, max: .95, color: '#24402f', gap: null },
+    mid:  { seed: 21, count: 40, base: 610, min: 1.0, max: 1.6, color: '#183026', gap: [690, 860] },
+    near: { seed: 42, count: 22, base: 820, min: 2.2, max: 3.4, color: '#0c1912', gap: [560, 900] }
   };
 
-  function pine(x, y, s, color) {
-    // 3단 침엽수 실루엣
-    var w = 22 * s, h = 70 * s;
-    var d = [
-      'M', x, y - h,
-      'L', x + w * .55, y - h * .55, 'L', x + w * .3, y - h * .55,
-      'L', x + w * .8, y - h * .22, 'L', x + w * .45, y - h * .22,
-      'L', x + w, y, 'L', x - w, y,
-      'L', x - w * .45, y - h * .22, 'L', x - w * .8, y - h * .22,
-      'L', x - w * .3, y - h * .55, 'L', x - w * .55, y - h * .55, 'Z'
-    ].join(' ');
-    var p = document.createElementNS(SVG_NS, 'path');
-    p.setAttribute('d', d);
-    p.setAttribute('fill', color);
-    return p;
+  function pine(x, y, s, color, rnd) {
+    // 메타세쿼이아 실루엣: 가늘고 긴 원뿔에 잎층이 살짝 들쭉날쭉
+    var w = 13 * s, h = 92 * s, tiers = 7;
+    var top = y - h, base = y - h * 0.06;
+    var f = function (n) { return n.toFixed(1); };
+    var ys = [top], ws = [0];
+    for (var k = 1; k <= tiers; k++) {
+      ys.push(top + (base - top) * k / tiers);
+      ws.push(w * Math.pow(k / tiers, 0.75) * (0.92 + rnd() * 0.16));
+    }
+    var lift = (base - top) / tiers * 0.3;
+    var d = ['M', f(x), f(top)];
+    for (k = 1; k <= tiers; k++) {            // 오른쪽: 위 → 아래
+      d.push('Q', f(x + ws[k] * 1.05), f(ys[k] - lift), f(x + ws[k]), f(ys[k]));
+      if (k < tiers) d.push('L', f(x + ws[k] * 0.88), f(ys[k] + 1));
+    }
+    d.push('L', f(x - ws[tiers]), f(ys[tiers]));
+    for (k = tiers; k >= 1; k--) {            // 왼쪽: 아래 → 위 (대칭)
+      var px = k > 1 ? x - ws[k - 1] * 0.88 : x, py = k > 1 ? ys[k - 1] + 1 : top;
+      d.push('Q', f(x - ws[k] * 1.05), f(ys[k] - lift), f(px), f(py));
+      if (k > 1) d.push('L', f(x - ws[k - 1]), f(ys[k - 1]));
+    }
+    d.push('Z');
+    d = d.join(' ');
+    var g = document.createElementNS(SVG_NS, 'g');
+    var trunk = document.createElementNS(SVG_NS, 'rect');
+    trunk.setAttribute('x', f(x - 1.4 * s)); trunk.setAttribute('y', f(base - 4 * s));
+    trunk.setAttribute('width', f(2.8 * s)); trunk.setAttribute('height', f(y - base + 6 * s));
+    trunk.setAttribute('fill', color);
+    var crown = document.createElementNS(SVG_NS, 'path');
+    crown.setAttribute('d', d);
+    crown.setAttribute('fill', color);
+    g.appendChild(trunk); g.appendChild(crown);
+    return g;
   }
 
   document.querySelectorAll('.hero-scene .trees').forEach(function (g) {
@@ -52,7 +71,7 @@
       if (cfg.gap && x > cfg.gap[0] && x < cfg.gap[1]) continue;
       var s = cfg.min + rnd() * (cfg.max - cfg.min);
       var y = cfg.base + (rnd() - .5) * 18;
-      frag.appendChild(pine(x, y, s, cfg.color));
+      frag.appendChild(pine(x, y, s, cfg.color, rnd));
     }
     // 바닥: 완만하게 굽이치는 언덕
     var d = 'M -60 ' + (cfg.base + 400) + ' L -60 ' + cfg.base;
@@ -105,14 +124,15 @@
     var footEl = document.querySelector('.site-footer');
     if (mainEl) mainEl.inert = open;
     if (footEl) footEl.inert = open;
-    if (open) { var first = nav.querySelector('a'); if (first) first.focus(); }
+    // 메뉴가 숨김→표시로 바뀐 다음 프레임에 포커스를 줘야 실제로 이동한다
+    if (open) setTimeout(function () { var first = nav.querySelector('a'); if (first) first.focus(); }, 60);
   }
   toggle.addEventListener('click', function () { setMenu(!body.classList.contains('nav-open')); });
   nav.querySelectorAll('a').forEach(function (a) { a.addEventListener('click', function () { setMenu(false); }); });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && body.classList.contains('nav-open')) { setMenu(false); toggle.focus(); }
   });
-  window.addEventListener('resize', function () { if (window.innerWidth > 960) setMenu(false); });
+  window.addEventListener('resize', function () { if (window.innerWidth > 1100) setMenu(false); });
 
   /* ---------- 4. 등장 애니메이션 ---------- */
   var reveals = document.querySelectorAll('.reveal');
@@ -141,16 +161,17 @@
   if ('IntersectionObserver' in window) {
     var spy = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        // 메뉴에 없는 섹션(히어로·약속·연락처 등)에 들어오면 강조를 지운다
+        navLinks.forEach(function (l) { l.classList.remove('active'); l.removeAttribute('aria-current'); });
         var link = map[en.target.id];
-        if (!link) return;
-        if (en.isIntersecting) {
-          navLinks.forEach(function (l) { l.classList.remove('active'); l.removeAttribute('aria-current'); });
+        if (link) {
           link.classList.add('active');
           link.setAttribute('aria-current', 'true');
         }
       });
     }, { rootMargin: '-45% 0px -50% 0px' });
-    Object.keys(map).forEach(function (id) { var s = document.getElementById(id); if (s) spy.observe(s); });
+    document.querySelectorAll('main > section').forEach(function (s) { spy.observe(s); });
   }
 
   /* ---------- 6. 명함 뒤집기 ---------- */

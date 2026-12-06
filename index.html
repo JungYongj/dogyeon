@@ -42,6 +42,10 @@
       document.documentElement.classList.remove('intro-on');
       var i = document.getElementById('intro');
       if (i && i.parentNode) i.parentNode.removeChild(i);
+      // 인트로가 오류로 멈췄더라도 페이지가 클릭·포커스 가능하도록 되돌린다
+      ['#main', '.site-header', '.site-footer', '.skip-link'].forEach(function (s) {
+        var e = document.querySelector(s); if (e) e.inert = false;
+      });
     }, 12000);
   </script>
   <noscript><style>.intro { display: none !important; }</style></noscript>
@@ -104,6 +108,7 @@
           <li><a href="#profile">대표 법무사</a></li>
           <li><a href="#services">업무 분야</a></li>
           <li><a href="#process">진행 절차</a></li>
+          <li><a href="#faq">자주 묻는 질문</a></li>
           <li><a href="#location">오시는 길</a></li>
         </ul>
         <a class="btn btn-gold nav-cta" href="#contact">상담 문의</a>
@@ -147,8 +152,8 @@
         </defs>
 
         <rect width="1440" height="800" fill="url(#sky)"/>
-        <circle class="dawn" cx="1010" cy="470" r="330" fill="url(#dawn)"/>
-        <circle cx="1010" cy="470" r="46" fill="#f6e4b8" opacity=".9"/>
+        <circle class="dawn" cx="1010" cy="470" r="420" fill="url(#dawn)"/>
+        <circle cx="1010" cy="470" r="40" fill="#f6e4b8" filter="url(#glow)"/>
 
         <g class="layer" data-depth="0.08">
           <path d="M0 520 C 140 470 260 430 400 455 C 540 480 600 400 760 410 C 900 420 960 380 1090 395 C 1230 410 1320 450 1440 430 V800 H0Z" fill="#2c4a39" opacity=".75"/>
@@ -434,6 +439,57 @@
       </div>
     </section>
 
+    <!-- ============ FAQ ============ -->
+    <section class="section faq" id="faq" aria-labelledby="faq-title">
+      <div class="container faq-grid">
+        <header class="section-head left reveal">
+          <p class="kicker">FAQ</p>
+          <h2 id="faq-title" class="section-title">처음이라<br>궁금하신 것들</h2>
+          <p class="section-desc">상담 전에 많이 물어보시는 내용을 정리했습니다. 여기 없는 내용도 편하게 물어봐 주세요.</p>
+          <a class="btn btn-forest faq-cta" href="#contact">직접 물어보기</a>
+        </header>
+
+        <div class="faq-list reveal">
+          <details class="faq-item" open>
+            <summary><span class="q">Q</span>상담만 받아 봐도 괜찮을까요?</summary>
+            <div class="faq-a">
+              <p>네, 물론입니다. 아직 진행 여부를 정하지 않으셨어도 괜찮습니다. 상황을 들어 보고 어떤 절차가 필요한지, 무엇을 준비하시면 되는지부터 차근차근 안내드립니다.</p>
+            </div>
+          </details>
+          <details class="faq-item">
+            <summary><span class="q">Q</span>비용은 어떻게 정해지나요?</summary>
+            <div class="faq-a">
+              <p>법무사 보수는 대한법무사협회의 법무사 보수기준을 바탕으로 정해지고, 여기에 등록면허세·인지대·송달료 같은 공과금이 별도로 듭니다. 진행 전에 <strong>예상 비용을 항목별로 먼저 안내</strong>드리고, 동의하신 뒤에 시작합니다.</p>
+            </div>
+          </details>
+          <details class="faq-item">
+            <summary><span class="q">Q</span>사무소에 꼭 방문해야 하나요?</summary>
+            <div class="faq-a">
+              <p>사안에 따라 다릅니다. 전화나 이메일로 먼저 상담하고 서류를 주고받을 수 있습니다. 다만 법무사법에 따라 사건을 맡기시는 분의 본인 확인이 필요하므로, 확인 방법과 일정을 미리 조율해 안내드립니다.</p>
+            </div>
+          </details>
+          <details class="faq-item">
+            <summary><span class="q">Q</span>어떤 서류를 준비해야 하나요?</summary>
+            <div class="faq-a">
+              <p>사건마다 필요한 서류가 다릅니다. 상담 후 준비하실 서류 목록을 정리해 드리고, 등기사항증명서처럼 사무소에서 발급할 수 있는 서류는 직접 준비합니다.</p>
+            </div>
+          </details>
+          <details class="faq-item">
+            <summary><span class="q">Q</span>소송도 맡아 주실 수 있나요?</summary>
+            <div class="faq-a">
+              <p>법무사는 법원·검찰청에 제출하는 서류의 작성과 제출을 맡습니다. 법정에서 대리인으로 진행해야 하는 소송대리는 변호사의 업무이므로, 그런 사안이라면 상담 과정에서 그 점을 솔직하게 말씀드리겠습니다.</p>
+            </div>
+          </details>
+          <details class="faq-item">
+            <summary><span class="q">Q</span>진행 상황은 어떻게 알 수 있나요?</summary>
+            <div class="faq-a">
+              <p>접수, 보정, 완료 등 단계마다 전화나 문자로 먼저 알려 드립니다. 등기 사건은 접수 후 알려 드리는 관할 등기소와 접수번호로 <a class="link" href="https://www.iros.go.kr" target="_blank" rel="noopener noreferrer">대법원 인터넷등기소</a>의 ‘등기신청사건 조회’에서 진행 상황을 직접 확인하실 수도 있습니다.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
     <!-- ============ RUNNER ============ -->
     <section class="runner" aria-labelledby="runner-title">
       <div class="runner-bg" aria-hidden="true"></div>
@@ -582,7 +638,7 @@
         <div class="map-card reveal" aria-hidden="true">
           <svg viewBox="0 0 520 440" class="map-art">
             <rect width="520" height="440" rx="0" fill="#ece6d8"/>
-            <g stroke="#ddd5c3" stroke-width="2" fill="none">
+            <g stroke="#e4dccb" stroke-width="2" fill="none">
               <path d="M0 80h520M0 330h520M90 0v440M420 0v440"/>
             </g>
             <path d="M0 210 H520" stroke="#fffaf0" stroke-width="34"/>
@@ -593,9 +649,9 @@
               <rect x="120" y="100" width="110" height="80" rx="6"/>
               <circle cx="160" cy="300" r="34"/>
             </g>
-            <text x="30" y="200" font-size="15" fill="#8a7f69" font-family="Pretendard Variable, sans-serif">종로</text>
+            <text x="30" y="186" font-size="15" fill="#8a7f69" font-family="Noto Serif KR, serif">종로</text>
             <g transform="translate(196 238)">
-              <rect x="-6" y="-6" width="80" height="30" rx="15" fill="#2f5d8a"/>
+              <rect x="-6" y="-6" width="80" height="30" rx="15" fill="#36563f"/>
               <text x="34" y="14" font-size="12" fill="#fff" text-anchor="middle" font-family="Pretendard Variable, sans-serif">종로3가역</text>
             </g>
             <g transform="translate(330 160)"><g class="pin">
@@ -625,13 +681,20 @@
         </div>
       </div>
       <address class="footer-info">
-        <span>대표 법무사 유현호</span>
-        <span>사업자등록번호 870-04-03817</span>
-        <span>서울특별시 종로구 종로 123, 608호 (종로3가, 고영빌딩)</span>
-        <span>T. <a href="tel:02-765-5241">02-765-5241</a></span>
-        <span>F. 02-765-5242</span>
-        <span>M. <a href="tel:010-3096-5241">010-3096-5241</a></span>
-        <span>E. <a href="mailto:yoobeop@gmail.com">yoobeop@gmail.com</a></span>
+        <span class="footer-row">
+          <span>대표 법무사 유현호 (광고책임 법무사)</span>
+          <span>대한법무사협회 등록 제13013호</span>
+          <span>사업자등록번호 870-04-03817</span>
+        </span>
+        <span class="footer-row">
+          <span>서울특별시 종로구 종로 123, 608호 (종로3가, 고영빌딩)</span>
+        </span>
+        <span class="footer-row">
+          <span>T. <a href="tel:02-765-5241">02-765-5241</a></span>
+          <span>F. 02-765-5242</span>
+          <span>M. <a href="tel:010-3096-5241">010-3096-5241</a></span>
+          <span>E. <a href="mailto:yoobeop@gmail.com">yoobeop@gmail.com</a></span>
+        </span>
       </address>
       <p class="footer-copy">© 2026 법무사사무소 도견. All rights reserved.</p>
     </div>
