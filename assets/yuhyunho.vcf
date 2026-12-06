@@ -1,0 +1,14 @@
+BEGIN:VCARD
+VERSION:3.0
+N:유;현호;;법무사;
+FN:유현호 법무사
+ORG:법무사사무소 도견
+TITLE:대표 법무사
+TEL;TYPE=CELL:010-3096-5241
+TEL;TYPE=WORK,VOICE:02-765-5241
+TEL;TYPE=WORK,FAX:02-765-5242
+EMAIL;TYPE=INTERNET,WORK:yoobeop@gmail.com
+ADR;TYPE=WORK:;608호 (종로3가\, 고영빌딩);종로 123;종로구;서울특별시;;대한민국
+URL:https://jungyongj.github.io/dogyeon/
+NOTE:길을 보는 사람\, 도견(道見)
+END:VCARD

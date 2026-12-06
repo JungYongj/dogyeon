@@ -1,0 +1,11 @@
+# 원본 사진(등록증·사업자등록증·명함 등 개인정보 포함) — 절대 공개 저장소에 올리지 않음
+KakaoTalk_*.jpg
+/원본/
+
+# 개발 도구
+.vs/
+.vscode/
+.claude/settings.local.json
+*.log
+Thumbs.db
+desktop.ini
