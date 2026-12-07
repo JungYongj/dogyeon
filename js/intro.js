@@ -94,7 +94,8 @@
   var SOAK = 0.09;         // 붓이 닿을 때 먹이 번지며 짙어지는 시간(초)
   var RUSH = 0.35;         // 건너뛰기 때 남은 획을 마저 칠하는 시간(초)
   var HOLD = 0.55;         // 다 칠한 뒤 머무는 시간(초)
-  var SLOGAN_FROM = 0.3;   // 슬로건 첫 글자가 써지기 시작하는 시각(칠하기 기준 초)
+  var SLOGAN_FROM = 0.35;  // 슬로건 첫 글자가 써지기 시작하는 시각(칠하기 기준 초)
+  var SLOGAN_LEN = 1.1;    // 첫 글자부터 마지막 글자가 시작될 때까지(초)
   var FLY = 1.3;           // 헤더까지 날아가는 시간(초)
   var STAMP = 0.42;        // 찍히는 시간(초)
   var HOVER = 0.18;        // 찍기 직전 들려 있는 크기(목표 대비 +18%)
@@ -556,7 +557,7 @@
       el.appendChild(c);
       chars.push({ el: c, at: 0 });
     }
-    var t0 = SLOGAN_FROM, t1 = Math.max(t0, end - 0.2);
+    var t0 = SLOGAN_FROM, t1 = Math.min(t0 + SLOGAN_LEN, Math.max(t0, end - 0.2));
     chars.forEach(function (c, k) { c.at = chars.length > 1 ? t0 + (t1 - t0) * k / (chars.length - 1) : t0; });
     el.classList.add('typing');
     return chars;
