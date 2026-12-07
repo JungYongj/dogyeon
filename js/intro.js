@@ -94,6 +94,7 @@
   var SOAK = 0.09;         // 붓이 닿을 때 먹이 번지며 짙어지는 시간(초)
   var RUSH = 0.35;         // 건너뛰기 때 남은 획을 마저 칠하는 시간(초)
   var HOLD = 0.55;         // 다 칠한 뒤 머무는 시간(초)
+  var SLOGAN_FROM = 0.3;   // 슬로건 첫 글자가 써지기 시작하는 시각(칠하기 기준 초)
   var FLY = 1.3;           // 헤더까지 날아가는 시간(초)
   var STAMP = 0.42;        // 찍히는 시간(초)
   var HOVER = 0.18;        // 찍기 직전 들려 있는 크기(목표 대비 +18%)
@@ -187,6 +188,10 @@
       s.el.setAttribute('stroke-dashoffset', (s.len * (1 - brushEase(x))).toFixed(2));
       s.el.setAttribute('stroke-opacity', clamp((pt - s.start) / SOAK, 0, 1).toFixed(3));
       if (x >= 1) s.done = true;
+    }
+    for (var k = 0; k < logo.chars.length; k++) {
+      var c = logo.chars[k];
+      if (!c.on && pt >= c.at) { c.on = true; c.el.classList.add('on'); }
     }
     if (pt >= logo.end) {
       // 다 칠해지면 원본 도형을 서서히 겹친 뒤, 붓 마스크는 지운다
@@ -533,7 +538,29 @@
   var done = false;
 
   var logo = buildLogo();
-  if (logo) DURATION = PAINT_AT + logo.end + HOLD;
+  if (logo) { DURATION = PAINT_AT + logo.end + HOLD; logo.chars = splitSlogan(logo.end); }
+
+  // 슬로건을 한 글자씩 나눠, 붓칠과 함께 차례로 써지도록 시각(칠하기 기준 초)을 정한다
+  function splitSlogan(end) {
+    var el = intro.querySelector('.intro-slogan');
+    if (!el) return [];
+    var text = el.textContent, chars = [];
+    el.setAttribute('aria-label', text);
+    el.textContent = '';
+    for (var i = 0; i < text.length; i++) {
+      if (text[i] === ' ') { el.appendChild(document.createTextNode(' ')); continue; }
+      var c = document.createElement('span');
+      c.className = 'ch';
+      c.setAttribute('aria-hidden', 'true');
+      c.textContent = text[i];
+      el.appendChild(c);
+      chars.push({ el: c, at: 0 });
+    }
+    var t0 = SLOGAN_FROM, t1 = Math.max(t0, end - 0.2);
+    chars.forEach(function (c, k) { c.at = chars.length > 1 ? t0 + (t1 - t0) * k / (chars.length - 1) : t0; });
+    el.classList.add('typing');
+    return chars;
+  }
 
   function beginExit() {
     if (exitAt !== null) return;
