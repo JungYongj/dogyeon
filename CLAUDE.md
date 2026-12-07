@@ -3,12 +3,13 @@
 ## 프로젝트 개요
 - 「법무사사무소 도견(道見)」 홈페이지. 대표 법무사 유현호, 서울 종로구 종로 123, 608호.
 - 순수 정적 사이트(HTML/CSS/JS, 빌드 없음). GitHub Pages로 배포: https://jungyongj.github.io/dogyeon/
-- 컨셉: 道見 = "길을 보는 사람". 숲·나무(초록), 한지(미색), 금빛 포인트. 첫 화면은 메타세쿼이아 길 인트로(js/intro.js).
+- 컨셉: 道見 = "길을 보는 사람". 숲·나무(초록), 한지(미색), 금빛 포인트. 첫 화면은 메타세쿼이아 길 인트로(js/intro.js): 로고가 붓으로 칠해진 뒤 헤더 로고 자리로 날아가 찍힌다.
 
 ## 폴더 구조
 - index.html / 404.html
 - css/style.css — 색상 변수는 :root
-- js/intro.js(인트로 Canvas), js/main.js(인터랙션)
+- js/intro.js(인트로 Canvas + 로고 붓 칠하기·비행), js/main.js(인터랙션)
+- 로고: index.html 의 `<symbol id="logo-dogyeon">`(도견 로고 PDF 원본 벡터, 획마다 data-part). 붓 경로는 intro.js 의 BRUSH
 - assets/images, assets/yuhyunho.vcf
 
 ## 규칙

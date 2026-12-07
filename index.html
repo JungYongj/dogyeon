@@ -39,9 +39,11 @@
   <script>
     document.documentElement.classList.add('intro-on');
     setTimeout(function () {
-      document.documentElement.classList.remove('intro-on');
+      document.documentElement.classList.remove('intro-on', 'logo-docking');
       var i = document.getElementById('intro');
       if (i && i.parentNode) i.parentNode.removeChild(i);
+      var f = document.querySelector('.logo-flight');
+      if (f && f.parentNode) f.parentNode.removeChild(f);
       // 인트로가 오류로 멈췄더라도 페이지가 클릭·포커스 가능하도록 되돌린다
       ['#main', '.site-header', '.site-footer', '.skip-link'].forEach(function (s) {
         var e = document.querySelector(s); if (e) e.inert = false;
@@ -82,7 +84,7 @@
     <canvas aria-hidden="true"></canvas>
     <div class="intro-text" aria-hidden="true">
       <p class="intro-sub">법무사사무소</p>
-      <p class="intro-title"><span>道</span><span>見</span></p>
+      <div class="intro-logo"></div>
       <p class="intro-slogan">길을 보는 사람</p>
     </div>
     <button class="intro-skip" type="button">건너뛰기 <span aria-hidden="true">→</span></button>
@@ -94,8 +96,8 @@
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="#top" aria-label="법무사사무소 도견 홈">
-        <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
-          <use href="#mark"></use>
+        <svg class="brand-mark brand-logo" viewBox="30 145 2208 1978" aria-hidden="true">
+          <use href="#logo-dogyeon"></use>
         </svg>
         <span class="brand-text">
           <span class="brand-sub">법무사사무소</span>
@@ -296,10 +298,6 @@
                 <time datetime="2026-10-23">2026. 10.</time>
                 <p><strong>대한법무사협회 손해배상공제 가입</strong><span>공제금액 2억 원</span></p>
               </li>
-              <li>
-                <time datetime="2026-10-16">2026. 10.</time>
-                <p><strong>달리는 법무사 마라톤 동호회</strong><span>1기 정회원</span></p>
-              </li>
             </ol>
           </div>
         </div>
@@ -491,61 +489,39 @@
       </div>
     </section>
 
-    <!-- ============ RUNNER ============ -->
-    <section class="runner" aria-labelledby="runner-title">
-      <div class="runner-bg" aria-hidden="true"></div>
-      <div class="container runner-inner">
-        <p class="kicker light reveal">Dal Beop Runners Club</p>
-        <h2 id="runner-title" class="runner-quote reveal">
-          법무사의 길에서도,<br>
-          달리는 길에서도 <span class="accent">함께</span>하겠습니다.
-        </h2>
-        <p class="runner-desc reveal">
-          ‘달리는 법무사’ 마라톤 동호회 1기 정회원. 꾸준함은 달리기에서 배웠습니다.<br class="br-md">
-          서두르지 않되 멈추지 않는 걸음으로, 의뢰인의 일을 끝까지 완주하겠습니다.
-        </p>
-      </div>
-    </section>
-
     <!-- ============ CONTACT / BUSINESS CARD ============ -->
     <section class="section contact" id="contact" aria-labelledby="contact-title">
       <div class="container contact-grid">
         <div class="card-stage reveal">
           <button class="biz-card" type="button" aria-pressed="false" aria-label="명함 뒤집기 (앞면/뒷면)">
-            <!-- 앞면 -->
+            <!-- 앞면: 나무결 (실제 명함과 같은 디자인) -->
             <span class="biz-face biz-front">
-              <svg class="biz-forest" viewBox="0 0 360 206" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-                <circle cx="268" cy="132" r="70" fill="#d8b26e" opacity=".16"/>
-                <circle cx="268" cy="132" r="16" fill="#efd9a6" opacity=".85"/>
-                <path d="M0 160 C60 140 110 130 170 142 C230 154 290 128 360 136 V206 H0Z" fill="#284536"/>
-                <path d="M180 206 C172 190 200 184 206 172 C212 160 192 156 202 146 C212 138 240 142 256 134" fill="none" stroke="#d8b26e" stroke-width="1.6" stroke-linecap="round" opacity=".9"/>
-                <g fill="#10201a">
-                  <path d="M20 206 34 150 48 206Z"/><path d="M40 206 58 132 76 206Z"/><path d="M70 206 84 160 98 206Z"/>
-                  <path d="M290 206 306 146 322 206Z"/><path d="M316 206 334 128 352 206Z"/><path d="M340 206 352 164 364 206Z"/>
-                </g>
-              </svg>
               <span class="biz-front-content">
-                <svg class="biz-mark" viewBox="0 0 48 48" aria-hidden="true"><use href="#mark"></use></svg>
-                <span class="biz-front-sub">법무사사무소</span>
-                <span class="biz-front-name">도견 <em>道見</em></span>
-                <span class="biz-front-slogan">길을 보는 사람</span>
+                <span class="biz-front-title">
+                  <svg class="biz-logo" viewBox="30 145 2208 1978" aria-hidden="true"><use href="#logo-dogyeon"></use></svg>
+                  <span>법무사사무소 도견</span>
+                </span>
+                <span class="biz-services">
+                  <span>부동산등기<i></i>법인등기<i></i>증여·상속</span>
+                  <span>가압류·가처분<i></i>민사소송</span>
+                  <span>압류·추심<i></i>경매<i></i>공탁</span>
+                  <span>회생·파산</span>
+                </span>
               </span>
               <span class="biz-hint">눌러서 뒤집기 ↻</span>
             </span>
             <!-- 뒷면 -->
             <span class="biz-face biz-back">
-              <span class="biz-back-top">
-                <span class="biz-person">
-                  <span class="biz-name">유 현 호</span>
-                  <span class="biz-title">대표 법무사</span>
-                </span>
-                <svg class="biz-mark small" viewBox="0 0 48 48" aria-hidden="true"><use href="#mark"></use></svg>
+              <span class="biz-person">
+                <img class="biz-emblem" src="assets/images/card-emblem.png" alt="" width="97" height="93">
+                <span class="biz-name">유 현 호</span>
+                <span class="biz-title">대표 법무사</span>
               </span>
               <span class="biz-lines">
-                <span><b>M</b>010-3096-5241</span>
-                <span><b>T</b>02-765-5241</span>
-                <span><b>F</b>02-765-5242</span>
-                <span><b>E</b>yoobeop@gmail.com</span>
+                <span class="biz-mobile">휴대전화. <b>010-3096-5241</b></span>
+                <span>전화. 02-765-5241</span>
+                <span>팩스. 02-765-5242</span>
+                <span>이메일. yoobeop@gmail.com</span>
               </span>
               <span class="biz-addr">서울시 종로구 종로 123, 608호 (종로3가, 고영빌딩)</span>
             </span>
@@ -717,6 +693,14 @@
       <path d="M11 33 16 22l5 11Z" fill="currentColor"/>
       <path d="M27 33l5-13 5 13Z" fill="currentColor"/>
       <path d="M24 42c-3-3 3-5 1-8s-3-4 0-6" fill="none" stroke="#d8b26e" stroke-width="2" stroke-linecap="round"/>
+    </symbol>
+    <!-- 道見 로고 (도견 로고 PDF 원본 벡터) -->
+    <symbol id="logo-dogyeon" viewBox="30 145 2208 1978">
+      <path data-part="top" fill="currentColor" d="M1031.3 651.1C1031.3 409.5 855 513.3 583 513.3 567.4 513.3 341.3 505.1 339.5 513.3 283.7 760.6 816.5 651.1 1031.3 651.1Z"/>
+      <path data-part="body" fill="currentColor" d="M1052.6 777.7C1049.7 764.8 695.4 777.7 668.6 777.7 357.4 777.7 206.8 712.3 328 1156 351.6 1242.6 711.5 1200.2 828.3 1205.1 849.2 1206 905.9 1213.2 926.2 1217.9 1001.2 1235.1 1070 1281.6 1070.8 1277.8 1161.1 853 600.5 1188.8 507.6 1018.1 526.3 714 1136.9 1156.3 1052.6 777.7Z"/>
+      <path data-part="road" fill="currentColor" d="M651.8 182.4C193.9 182.4 76.5 179.9 76.5 676.8 76.5 734.2 64.2 1279 76.5 1345.5 117.7 1568 535.8 1434.2 805.6 1501.7 966.6 1541.9 1134.6 1946.7 1236.8 2074.6 1277.4 2125.3 1695.1 2074.6 1765.5 2074.6 1926.9 2074.6 2020.2 2083.7 2125 1935.7 2195.2 1836.5 2355.9 182.4 1921.8 182.4 1859.7 155.9 1640.2 182.4 1581.1 182.4 1003.9 182.4 1222.3 264.7 1222.3 929.9 1222.3 994 1190.5 1441.9 1239.6 1449.6 1482.1 1488 1378.6 880 1378.6 640.7 1378.6 588.1 1347.9 358.6 1412.6 358.6H1679.3C1723.1 358.6 1894.6 353.2 1934 376 1945.6 382.7 2030.8 493.1 2002.1 513.3 1910.1 578.2 1401.4 370.6 1500 651.1 1515 693.8 1933.6 628.2 1993.7 651.1 2026.8 663.7 2011.1 910.6 2011.1 947.5 2011.1 1125.7 2073.5 1758 1934 1883.6 1910.8 1904.5 1674.6 1901 1645.7 1901 923.7 1901 1360.8 1704.3 927.2 1397.6 480 1081.2 214.3 1787.8 214.3 821.2 214.3 795.6 211.2 501.6 214.3 494.9 316.6 270.2 564.7 358.6 813.8 358.6 830.1 358.6 1045.2 369.5 1048.7 358.6 1048.7 106.5 1128.8 182.4 651.8 182.4Z"/>
+      <path data-part="inner" fill="currentColor" d="M1532.6 860.6C1515.3 757.5 1552.6 772.7 1636.7 772.7H1914.5C1931 781.3 1914.5 984.2 1914.5 1004.4 1914.5 1050.9 1922.5 1755.3 1897.1 1770.7 1694.1 1894 1751 1223.3 1751 1142 1751 1128.8 1752.9 967.7 1751 963.2 1716 882 1564.9 1053.5 1532.6 860.6Z"/>
+      <path data-part="base" fill="currentColor" d="M163.3 1536.4C-21.8 1462.4 74.7 1881.1 128.6 1953 259.4 2127.4 532.3 2074.6 726.1 2074.6H950.1C983 2074.6 1057.5 2106.2 1048.7 2074.6 856.5 1386.5 348.3 1721.3 163.3 1536.4ZM266.3 1702.6C361.5 1797.8 692.2 1642.7 804 1866.3 829.8 1917.8 662.5 1901 649.9 1901 595.9 1901 308.4 1932 266.3 1901 211.6 1860.6 210.9 1730.3 266.3 1702.6Z"/>
     </symbol>
     <symbol id="leaf" viewBox="0 0 64 64">
       <path d="M12 52C12 28 28 12 54 10c0 26-16 42-42 42Z" fill="currentColor" opacity=".9"/>

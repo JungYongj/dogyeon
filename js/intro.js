@@ -1,4 +1,4 @@
-/* 법무사사무소 도견 — 인트로: 메타세쿼이아 길을 걷는 사람
+/* 법무사사무소 도견 — 인트로: 메타세쿼이아 길 (보는 사람의 시점으로 걷는다)
    Canvas로 원근 투영한 가로수길을 그리고, 끝에 소실점의 빛에서 화면이 열린다. */
 (function () {
   'use strict';
@@ -16,6 +16,11 @@
     if (keyHandler) document.removeEventListener('keydown', keyHandler);
     setInert(false);
     root.classList.remove('intro-on', 'intro-running');
+    // 로고가 아직 출발 전이면 마저 칠하고 날려 보낸다
+    if (logo && logo.wrap && !flight) {
+      if (!logo.painted) paint(logo.end);
+      startFlight();
+    }
     if (intro.parentNode) intro.parentNode.removeChild(intro);
     document.dispatchEvent(new CustomEvent('intro:done'));
   }
@@ -37,7 +42,7 @@
   /* ---------- 설정 ---------- */
   var DURATION = 3.9;      // 걷는 장면 길이(초)
   var EXIT = 1.6;          // 열리는 연출 길이(초)
-  var SPEED = 2.6;         // 걷는 속도(m/s, 카메라)
+  var SPEED = 2.0;         // 걷는 속도(m/s, 카메라)
   var CAM_H = 1.6;         // 카메라 높이(m)
   var ROAD = 2.6;          // 길 반폭(m)
   var SPACING = 3.4;       // 나무 간격(m)
@@ -70,6 +75,235 @@
 
   var TREE_COLORS = ['#a4532a', '#b8642f', '#c7793a', '#8e4524', '#9c5a2c', '#b06a34', '#7c6a33'].map(hex);
 
+  /* ---------- 로고: 붓으로 칠한 뒤 헤더 로고 자리로 날아가 찍힌다 ---------- */
+  var SVG_NS = 'http://www.w3.org/2000/svg';
+  var LOGO_VB = '30 145 2208 1978';
+  // 붓이 지나가는 중심선(로고 좌표), 적힌 순서대로 칠한다. part = 칠할 획(#logo-dogyeon 의 data-part), w = 붓 폭
+  var BRUSH = [
+    { part: 'top', w: 240, d: 'M360,566 C560,575 820,585 1010,590' },
+    { part: 'body', w: 270, d: 'M1045,862 L640,856 C430,852 375,880 382,1000 C388,1110 450,1138 580,1138 L790,1141 C900,1146 985,1168 1062,1210' },
+    { part: 'road', w: 280, d: 'M1030,270 L520,268 C260,266 145,300 145,560 L145,1250 C148,1380 220,1418 360,1412 C560,1405 760,1420 900,1540 C1010,1640 1120,1800 1230,1960 C1260,1990 1320,1990 1400,1988 L1880,1988 C2060,1988 2112,1900 2112,1700 L2110,620 C2108,330 2060,272 1880,272 L1440,272 C1330,272 1300,320 1300,430 L1302,1420' },
+    { part: 'road', w: 230, d: 'M2020,588 L1515,596' },
+    { part: 'inner', w: 240, d: 'M1555,852 L1815,850 C1835,850 1836,870 1834,960 L1830,1740' },
+    { part: 'base', w: 240, d: 'M150,1585 C450,1640 760,1720 900,1880 C950,1950 1000,2010 1030,2060 C990,2000 900,1995 800,1995 L380,1995 C200,1995 140,1920 140,1790 C140,1680 140,1620 150,1585' }
+  ];
+  var PAINT_AT = 0.95;     // 칠하기 시작(초)
+  var PAINT_LEN = 1.65;    // 획 길이에 비례해 나눠 쓰는 시간(초)
+  var STROKE_MIN = 0.13;   // 획마다 더하는 기본 시간(초)
+  var LIFT = 0.07;         // 획 사이 붓을 드는 시간(초)
+  var SOAK = 0.09;         // 붓이 닿을 때 먹이 번지며 짙어지는 시간(초)
+  var RUSH = 0.35;         // 건너뛰기 때 남은 획을 마저 칠하는 시간(초)
+  var HOLD = 0.55;         // 다 칠한 뒤 머무는 시간(초)
+  var FLY = 1.3;           // 헤더까지 날아가는 시간(초)
+  var STAMP = 0.42;        // 찍히는 시간(초)
+  var HOVER = 0.18;        // 찍기 직전 들려 있는 크기(목표 대비 +18%)
+  var PRESS = 0.9;         // 꾹 눌렸을 때 크기 비율
+
+  function svgEl(name, attrs) {
+    var el = document.createElementNS(SVG_NS, name);
+    for (var k in attrs) el.setAttribute(k, attrs[k]);
+    return el;
+  }
+  function easeOutBack(t) { var c = 1.6; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); }
+  // 붓 속도: 천천히 출발 → 일정하게 → 천천히 멈춤
+  function brushEase(x) {
+    var a = 0.2, d = 0.28, v = 1 / (1 - a / 2 - d / 2);
+    if (x <= 0) return 0;
+    if (x >= 1) return 1;
+    if (x < a) return v * x * x / (2 * a);
+    if (x > 1 - d) return 1 - v * (1 - x) * (1 - x) / (2 * d);
+    return v * (a / 2 + x - a);
+  }
+  function parseRgb(s) {
+    var m = /rgba?\(([^)]+)\)/.exec(s || '');
+    if (!m) return [255, 250, 240];
+    return m[1].split(',').slice(0, 3).map(parseFloat);
+  }
+
+  function buildLogo() {
+    var box = intro.querySelector('.intro-logo');
+    var sym = document.getElementById('logo-dogyeon');
+    if (!box || !sym) return null;
+    var svg = svgEl('svg', { viewBox: LOGO_VB, 'aria-hidden': 'true', focusable: 'false' });
+    var defs = svgEl('defs', {});
+    var soft = svgEl('filter', { id: 'brush-soft', filterUnits: 'userSpaceOnUse', x: -400, y: -400, width: 3100, height: 3100 });
+    soft.appendChild(svgEl('feGaussianBlur', { stdDeviation: 12 }));
+    defs.appendChild(soft);
+    svg.appendChild(defs);
+
+    var masks = {}, shapes = [];
+    Array.prototype.forEach.call(sym.querySelectorAll('path[data-part]'), function (p) {
+      var part = p.getAttribute('data-part');
+      var m = svgEl('mask', { id: 'brush-' + part, maskUnits: 'userSpaceOnUse', x: -400, y: -400, width: 3100, height: 3100 });
+      var g = svgEl('g', { filter: 'url(#brush-soft)' });
+      m.appendChild(g);
+      defs.appendChild(m);
+      masks[part] = g;
+      var s = svgEl('path', { d: p.getAttribute('d'), fill: 'currentColor', mask: 'url(#brush-' + part + ')' });
+      svg.appendChild(s);
+      shapes.push(s);
+    });
+
+    var strokes = [];
+    BRUSH.forEach(function (b) {
+      if (!masks[b.part]) return;
+      var el = svgEl('path', {
+        d: b.d, fill: 'none', stroke: '#fff', 'stroke-width': b.w,
+        'stroke-linecap': 'round', 'stroke-linejoin': 'round', visibility: 'hidden'
+      });
+      masks[b.part].appendChild(el);
+      strokes.push({ el: el });
+    });
+    if (!strokes.length) return null;
+    // 다 칠한 뒤 위로 서서히 겹칠 원본 도형 (붓 가장자리의 미세한 흐림이 툭 바뀌지 않도록)
+    var solid = svgEl('g', { opacity: 0 });
+    shapes.forEach(function (s) { solid.appendChild(svgEl('path', { d: s.getAttribute('d'), fill: 'currentColor' })); });
+    svg.appendChild(solid);
+    box.appendChild(svg);
+
+    // 획 길이에 비례해 시간을 나눈다
+    var total = 0;
+    strokes.forEach(function (s) { s.len = s.el.getTotalLength(); total += s.len; });
+    var at = 0;
+    strokes.forEach(function (s) {
+      s.el.setAttribute('stroke-dasharray', s.len + ' ' + (s.len + 1000));
+      s.el.setAttribute('stroke-dashoffset', s.len);
+      s.start = at;
+      s.dur = STROKE_MIN + PAINT_LEN * s.len / total;
+      s.shown = false;
+      at += s.dur + LIFT;
+    });
+    return { box: box, svg: svg, defs: defs, shapes: shapes, solid: solid, strokes: strokes, end: at - LIFT, pt: 0, rate: 1, painted: false, wrap: null };
+  }
+
+  function paint(pt) {
+    logo.pt = pt;
+    for (var i = 0; i < logo.strokes.length; i++) {
+      var s = logo.strokes[i];
+      var x = (pt - s.start) / s.dur;
+      if (x <= 0) continue;
+      if (!s.shown) { s.shown = true; s.el.setAttribute('visibility', 'visible'); }
+      if (s.done) continue;
+      s.el.setAttribute('stroke-dashoffset', (s.len * (1 - brushEase(x))).toFixed(2));
+      s.el.setAttribute('stroke-opacity', clamp((pt - s.start) / SOAK, 0, 1).toFixed(3));
+      if (x >= 1) s.done = true;
+    }
+    if (pt >= logo.end) {
+      // 다 칠해지면 원본 도형을 서서히 겹친 뒤, 붓 마스크는 지운다
+      logo.painted = true;
+      logo.solid.style.transition = 'opacity .3s ease-out';
+      logo.solid.getBoundingClientRect();
+      logo.solid.style.opacity = '1';
+      setTimeout(function () {
+        logo.shapes.forEach(function (s) { if (s.parentNode) s.parentNode.removeChild(s); });
+        if (logo.defs.parentNode) logo.defs.parentNode.removeChild(logo.defs);
+      }, 500);
+      intro.classList.add('painted');
+    }
+  }
+
+  var headerMark = document.querySelector('.site-header .brand-mark');
+  var flight = null;
+
+  // 나가기 시작하면 로고를 인트로 밖(고정 레이어)으로 옮긴다: 인트로가 걷혀도 로고는 남는다
+  function detachLogo() {
+    if (!logo || logo.wrap) return;
+    var r = logo.svg.getBoundingClientRect();
+    var cs = getComputedStyle(logo.svg);
+    var wrap = document.createElement('div');
+    wrap.className = 'logo-flight';
+    wrap.setAttribute('aria-hidden', 'true');
+    wrap.style.width = r.width + 'px';
+    wrap.style.height = r.height + 'px';
+    wrap.style.transform = 'translate(' + r.left + 'px,' + r.top + 'px)';
+    wrap.style.filter = cs.filter;
+    logo.svg.style.color = cs.color;
+    logo.svg.style.filter = 'none';
+    wrap.appendChild(logo.svg);
+    document.body.appendChild(wrap);
+    logo.wrap = wrap;
+    logo.from = { x: r.left, y: r.top, w: r.width, h: r.height };
+    logo.ink = parseRgb(cs.color);
+  }
+
+  function startFlight() {
+    if (flight || !logo || !logo.wrap) return;
+    flight = { t0: performance.now(), ringed: false };
+    requestAnimationFrame(flyFrame);
+  }
+
+  function endFlight() {
+    if (logo && logo.wrap && logo.wrap.parentNode) logo.wrap.parentNode.removeChild(logo.wrap);
+    root.classList.remove('logo-docking');
+  }
+
+  function ring(tr) {
+    var size = Math.max(tr.width, tr.height) * 1.3;
+    var d = document.createElement('div');
+    d.className = 'logo-ring';
+    d.setAttribute('aria-hidden', 'true');
+    d.style.width = d.style.height = size + 'px';
+    d.style.left = (tr.left + tr.width / 2 - size / 2) + 'px';
+    d.style.top = (tr.top + tr.height / 2 - size / 2) + 'px';
+    document.body.appendChild(d);
+    var rm = function () { if (d.parentNode) d.parentNode.removeChild(d); };
+    d.addEventListener('animationend', rm);
+    setTimeout(rm, 1500);
+  }
+
+  function flyFrame(now) {
+    // 12초 안전장치가 먼저 정리했으면 그대로 멈춘다
+    if (!root.classList.contains('logo-docking') || !logo.wrap.parentNode) { endFlight(); return; }
+    var tr = headerMark ? headerMark.getBoundingClientRect() : null;
+    if (!tr || !tr.width) { endFlight(); return; }
+
+    var f0 = logo.from;
+    var tau = (now - flight.t0) / 1000;
+    var u = ease(clamp(tau / FLY, 0, 1));                 // 위치
+    var su = ease(clamp(tau / (FLY * 0.85), 0, 1));       // 크기는 조금 먼저 줄어든다
+    var k = tr.width / f0.w;
+
+    // 올라갔다가 왼쪽으로 미끄러져 들어가는 곡선 (2차 베지어)
+    var sx = f0.x + f0.w / 2, sy = f0.y + f0.h / 2;
+    var tx = tr.left + tr.width / 2, ty = tr.top + tr.height / 2;
+    var qx = sx - (sx - tx) * 0.15, qy = ty;
+    var cx_ = (1 - u) * (1 - u) * sx + 2 * (1 - u) * u * qx + u * u * tx;
+    var cy_ = (1 - u) * (1 - u) * sy + 2 * (1 - u) * u * qy + u * u * ty;
+
+    // 들림(lift): 날면서 살짝 커졌다가, 찍을 때 꾹 눌렸다 제자리
+    var lift, depth;
+    var sig = (tau - FLY) / STAMP;
+    if (sig < 0) {
+      lift = 1 + HOVER * Math.sin(Math.PI / 2 * clamp(tau / (FLY * 0.45), 0, 1));
+      depth = (lift - 1) / HOVER;
+    } else if (sig < 0.38) {
+      var pr = sig / 0.38;
+      lift = 1 + HOVER + (PRESS - 1 - HOVER) * pr * pr;
+      depth = 1 - pr;
+    } else {
+      lift = PRESS + (1 - PRESS) * easeOutBack(clamp((sig - 0.38) / 0.62, 0, 1));
+      depth = 0;
+      if (!flight.ringed) { flight.ringed = true; ring(tr); }
+    }
+    var scale = Math.exp(Math.log(k) * su) * lift;
+
+    // 색: 인트로 로고색 → 헤더 글자색
+    var c = mix(logo.ink, parseRgb(getComputedStyle(headerMark).color), clamp((u - 0.35) / 0.55, 0, 1));
+    logo.svg.style.color = rgb(c);
+
+    // 그림자: 밝은 빛 속에서도 보이도록 인트로의 번짐을 착지 직전까지 유지하고, 들렸을 때만 살짝 그림자를 더한다
+    // (filter 는 scale 전에 적용되므로 화면 px 로 맞추려면 scale 로 나눈다)
+    var glow = 0.5 * (1 - clamp((u - 0.75) / 0.25, 0, 1));
+    var lifted = depth * clamp((u - 0.6) / 0.4, 0, 1);
+    var sh = 'drop-shadow(0 2px 18px rgba(120,60,20,' + glow.toFixed(3) + '))'
+      + ' drop-shadow(0 ' + (4 * lifted / scale).toFixed(2) + 'px ' + (6 * lifted / scale).toFixed(2) + 'px rgba(0,0,0,' + (0.25 * lifted).toFixed(3) + '))';
+    logo.wrap.style.filter = sh;
+    logo.wrap.style.transform = 'translate(' + (cx_ - f0.w / 2).toFixed(2) + 'px,' + (cy_ - f0.h / 2).toFixed(2) + 'px) scale(' + scale.toFixed(5) + ')';
+
+    if (sig >= 1) { endFlight(); return; }
+    requestAnimationFrame(flyFrame);
+  }
+
   /* ---------- 나무 ---------- */
   function makeTree(side, z) {
     var jag = [];
@@ -97,11 +331,11 @@
 
   /* 흩날리는 낙엽(화면 좌표) */
   var flying = [];
-  for (i = 0; i < 38; i++) flying.push(newFlying(true));
+  for (i = 0; i < 14; i++) flying.push(newFlying(true));
   function newFlying(init) {
     return {
       x: rnd() * 1.2 - 0.1, y: init ? rnd() : -0.05 - rnd() * 0.2,
-      vy: 0.035 + rnd() * 0.06, vx: -0.02 + rnd() * 0.03,
+      vy: 0.025 + rnd() * 0.035, vx: -0.015 + rnd() * 0.02,
       s: 3 + rnd() * 6, rot: rnd() * 6.28, vr: (rnd() - .5) * 3,
       sw: rnd() * 6.28, c: TREE_COLORS[(rnd() * 6) | 0]
     };
@@ -263,93 +497,6 @@
     ctx.fill();
   }
 
-  /* ---------- 걷는 사람 (코트 차림, 서류가방, 노을 역광 실루엣) ---------- */
-  function drawWalker(t, z) {
-    var s = scaleAt(z);
-    var h = 1.74 * s;
-    var x = cx;
-    var gy = groundY(z);
-    var ph = t * Math.PI * 2 * 0.95;
-    var bob = Math.abs(Math.sin(ph)) * 0.012 * h;
-    var y0 = gy - bob;
-
-    // 그림자 (해가 정면이라 뒤쪽=화면 아래로 길게)
-    ctx.fillStyle = 'rgba(60,30,10,.28)';
-    ctx.beginPath();
-    ctx.moveTo(x - 0.09 * h, gy);
-    ctx.lineTo(x + 0.09 * h, gy);
-    ctx.lineTo(x + 0.2 * h, gy + 0.5 * h);
-    ctx.lineTo(x - 0.2 * h, gy + 0.5 * h);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.save();
-    ctx.shadowColor = 'rgba(255,215,150,.9)';
-    ctx.shadowBlur = Math.max(6, h * 0.06);
-    var body = '#2b2119';
-    ctx.fillStyle = body;
-    ctx.strokeStyle = body;
-    ctx.lineCap = 'round';
-
-    // 다리
-    ctx.lineWidth = Math.max(2, h * 0.065);
-    for (var side = -1; side <= 1; side += 2) {
-      var lift = Math.max(0, Math.sin(ph + (side > 0 ? Math.PI : 0)));
-      var hipX = x + side * 0.05 * h, hipY = y0 - 0.47 * h;
-      var footX = x + side * 0.065 * h, footY = y0 - lift * 0.09 * h;
-      var kneeX = (hipX + footX) / 2 + side * 0.01 * h, kneeY = (hipY + footY) / 2 + lift * 0.02 * h;
-      ctx.beginPath();
-      ctx.moveTo(hipX, hipY);
-      ctx.quadraticCurveTo(kneeX, kneeY, footX, footY);
-      ctx.stroke();
-      // 구두
-      ctx.beginPath();
-      ctx.ellipse(footX, footY - 0.005 * h, 0.035 * h, 0.018 * h, 0, 0, 6.283);
-      ctx.fill();
-    }
-
-    // 코트(몸통)
-    ctx.beginPath();
-    ctx.moveTo(x - 0.125 * h, y0 - 0.8 * h);
-    ctx.quadraticCurveTo(x, y0 - 0.84 * h, x + 0.125 * h, y0 - 0.8 * h);
-    ctx.lineTo(x + 0.15 * h, y0 - 0.42 * h);
-    ctx.quadraticCurveTo(x, y0 - 0.4 * h, x - 0.15 * h, y0 - 0.42 * h);
-    ctx.closePath();
-    ctx.fill();
-
-    // 팔 + 서류가방
-    ctx.lineWidth = Math.max(2, h * 0.052);
-    for (side = -1; side <= 1; side += 2) {
-      var swing = Math.sin(ph + (side > 0 ? 0 : Math.PI)) * 0.035 * h;
-      var shX = x + side * 0.13 * h, shY = y0 - 0.77 * h;
-      var hx = x + side * 0.165 * h, hY = y0 - 0.5 * h - swing;
-      ctx.beginPath();
-      ctx.moveTo(shX, shY);
-      ctx.quadraticCurveTo(x + side * 0.165 * h, (shY + hY) / 2, hx, hY);
-      ctx.stroke();
-      if (side > 0) {
-        ctx.fillStyle = '#3a2a1c';
-        ctx.fillRect(hx - 0.02 * h, hY, 0.11 * h, 0.085 * h);
-        ctx.fillStyle = body;
-      }
-    }
-
-    // 머리
-    ctx.beginPath();
-    ctx.arc(x, y0 - 0.9 * h, 0.066 * h, 0, 6.283);
-    ctx.fill();
-    ctx.fillRect(x - 0.025 * h, y0 - 0.86 * h, 0.05 * h, 0.06 * h);
-    ctx.restore();
-
-    // 역광 테두리
-    ctx.strokeStyle = 'rgba(255,214,150,.55)';
-    ctx.lineWidth = Math.max(1, h * 0.006);
-    ctx.beginPath();
-    ctx.arc(x, y0 - 0.9 * h, 0.066 * h, Math.PI * 1.1, Math.PI * 1.9);
-    ctx.moveTo(x - 0.125 * h, y0 - 0.8 * h);
-    ctx.quadraticCurveTo(x, y0 - 0.84 * h, x + 0.125 * h, y0 - 0.8 * h);
-    ctx.stroke();
-  }
   function drawFlying(dt) {
     for (var i = 0; i < flying.length; i++) {
       var l = flying[i];
@@ -382,13 +529,18 @@
   var start = performance.now();
   var last = start;
   var exitAt = null;
-  var walkerZ = 6.2;
   var textShown = false;
   var done = false;
+
+  var logo = buildLogo();
+  if (logo) DURATION = PAINT_AT + logo.end + HOLD;
 
   function beginExit() {
     if (exitAt !== null) return;
     exitAt = (performance.now() - start) / 1000;
+    // 칠하는 중에 건너뛰면 남은 획을 빠르게 마저 칠한다
+    if (logo && !logo.painted) logo.rate = Math.max(1, (logo.end - logo.pt) / RUSH);
+    detachLogo();
     intro.classList.add('leaving');
   }
 
@@ -398,11 +550,13 @@
     var dt = Math.min(0.05, (now - last) / 1000);
     last = now;
 
-    if (!textShown && t > 0.7) { textShown = true; intro.classList.add('show-text'); }
+    if (!textShown && t > 0.7) { textShown = true; intro.classList.add('show-text', logo ? 'show-text' : 'painted'); }
+    if (logo && !logo.painted && (t > PAINT_AT || logo.rate > 1)) paint(logo.rate === 1 ? t - PAINT_AT : logo.pt + dt * logo.rate);
     if (exitAt === null && t > DURATION) beginExit();
+    if (logo && logo.painted && exitAt !== null && t - exitAt >= 0.12) startFlight();
 
     var e = exitAt === null ? 0 : clamp((t - exitAt) / EXIT, 0, 1);
-    // 나갈 때: 카메라는 멈추고 사람은 빛 속으로 걸어간다
+    // 나갈 때: 걸음이 멈추고 빛이 번진다
     var camSpeed = SPEED * (1 - ease(e));
     var d = camSpeed * dt;
     for (var i = 0; i < trees.length; i++) {
@@ -416,7 +570,6 @@
       groundLeaves[i].z -= d;
       if (groundLeaves[i].z < 0.6) groundLeaves[i].z += 60;
     }
-    if (exitAt !== null) walkerZ += SPEED * 1.6 * ease(e) * dt * 4;
 
     trees.sort(function (a, b) { return b.z - a.z; });
 
@@ -425,9 +578,7 @@
     drawGround();
     drawTreeShadows();
     drawGroundLeaves();
-    for (i = 0; i < trees.length; i++) if (trees[i].z > walkerZ) drawTree(trees[i]);
-    drawWalker(t, walkerZ);
-    for (i = 0; i < trees.length; i++) if (trees[i].z <= walkerZ) drawTree(trees[i]);
+    for (i = 0; i < trees.length; i++) drawTree(trees[i]);
     drawFlying(dt);
     vignette();
 
@@ -477,6 +628,7 @@
   if (document.hidden) { finish(); return; }
 
   root.classList.add('intro-running');
+  if (logo && headerMark) root.classList.add('logo-docking');
   setInert(true);
   if (skip) skip.focus({ preventScroll: true });
   requestAnimationFrame(frame);
