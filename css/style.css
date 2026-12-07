@@ -300,6 +300,8 @@ address { font-style: normal; }
 
 .greeting p { color: var(--ink-soft); margin-bottom: 18px; }
 .greeting p:first-child { color: var(--ink); font-size: 19px; }
+.greeting p { text-wrap: pretty; }
+.greeting .line + .line { margin-top: .55em; }
 .greeting strong { color: var(--forest-900); }
 .signature { margin-top: 30px !important; font-family: var(--serif); font-size: 24px; color: var(--forest-900) !important; font-weight: 600; }
 .signature span { font-size: 15px; color: var(--ink-mute); font-weight: 400; margin-left: 6px; }
@@ -727,3 +729,9 @@ body::after {
   .hero { min-height: auto; color: var(--ink); background: none; }
   .js .reveal { opacity: 1; transform: none; }
 }
+
+/* 줄바꿈: 뜻 덩어리(.ph)는 한 줄에, 문장(.line)은 새 줄에서 시작 */
+.ph { display: inline-block; }
+.line { display: block; }
+p, li, dd, blockquote, figcaption { text-wrap: pretty; }
+h1, h2, h3, h4, summary, .section-head p, .card-caption { text-wrap: balance; }
