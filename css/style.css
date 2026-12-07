@@ -486,7 +486,7 @@ a.c-value:hover { color: var(--gold-deep); }
 .site-footer { background: var(--forest-950); color: rgba(246,242,233,.66); padding: 64px 0 40px; font-size: 14.5px; }
 .footer-inner { display: grid; gap: 26px; }
 .footer-brand { display: flex; align-items: center; gap: 14px; color: var(--paper); }
-.footer-brand .brand-mark { width: 46px; height: 46px; }
+.footer-brand .brand-mark { width: 50px; height: 45px; color: var(--paper); }
 .footer-name { font-family: var(--serif); font-size: 20px; font-weight: 600; }
 .footer-name em { font-style: normal; font-size: .8em; color: var(--gold-soft); }
 .footer-slogan { font-size: 13px; color: var(--sage-300); letter-spacing: .2em; }
