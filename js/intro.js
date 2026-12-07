@@ -94,8 +94,6 @@
   var SOAK = 0.09;         // 붓이 닿을 때 먹이 번지며 짙어지는 시간(초)
   var RUSH = 0.35;         // 건너뛰기 때 남은 획을 마저 칠하는 시간(초)
   var HOLD = 0.55;         // 다 칠한 뒤 머무는 시간(초)
-  var SLOGAN_FROM = 0.35;  // 슬로건 첫 글자가 써지기 시작하는 시각(칠하기 기준 초)
-  var SLOGAN_LEN = 1.1;    // 첫 글자부터 마지막 글자가 시작될 때까지(초)
   var FLY = 1.3;           // 헤더까지 날아가는 시간(초)
   var STAMP = 0.42;        // 찍히는 시간(초)
   var HOVER = 0.18;        // 찍기 직전 들려 있는 크기(목표 대비 +18%)
@@ -189,10 +187,6 @@
       s.el.setAttribute('stroke-dashoffset', (s.len * (1 - brushEase(x))).toFixed(2));
       s.el.setAttribute('stroke-opacity', clamp((pt - s.start) / SOAK, 0, 1).toFixed(3));
       if (x >= 1) s.done = true;
-    }
-    for (var k = 0; k < logo.chars.length; k++) {
-      var c = logo.chars[k];
-      if (!c.on && pt >= c.at) { c.on = true; c.el.classList.add('on'); }
     }
     if (pt >= logo.end) {
       // 다 칠해지면 원본 도형을 서서히 겹친 뒤, 붓 마스크는 지운다
@@ -539,29 +533,7 @@
   var done = false;
 
   var logo = buildLogo();
-  if (logo) { DURATION = PAINT_AT + logo.end + HOLD; logo.chars = splitSlogan(logo.end); }
-
-  // 슬로건을 한 글자씩 나눠, 붓칠과 함께 차례로 써지도록 시각(칠하기 기준 초)을 정한다
-  function splitSlogan(end) {
-    var el = intro.querySelector('.intro-slogan');
-    if (!el) return [];
-    var text = el.textContent, chars = [];
-    el.setAttribute('aria-label', text);
-    el.textContent = '';
-    for (var i = 0; i < text.length; i++) {
-      if (text[i] === ' ') { el.appendChild(document.createTextNode(' ')); continue; }
-      var c = document.createElement('span');
-      c.className = 'ch';
-      c.setAttribute('aria-hidden', 'true');
-      c.textContent = text[i];
-      el.appendChild(c);
-      chars.push({ el: c, at: 0 });
-    }
-    var t0 = SLOGAN_FROM, t1 = Math.min(t0 + SLOGAN_LEN, Math.max(t0, end - 0.2));
-    chars.forEach(function (c, k) { c.at = chars.length > 1 ? t0 + (t1 - t0) * k / (chars.length - 1) : t0; });
-    el.classList.add('typing');
-    return chars;
-  }
+  if (logo) DURATION = PAINT_AT + logo.end + HOLD;
 
   function beginExit() {
     if (exitAt !== null) return;
@@ -629,8 +601,10 @@
       ctx.fillRect(0, 0, W, H);
 
       var o = ease(clamp((e - 0.45) / 0.55, 0, 1));        // 열림
-      var r = -240 + o * (maxR + 480);   // 0일 때는 구멍이 완전히 닫혀 있도록 음수에서 시작
-      var m = 'radial-gradient(circle at 50% ' + (hy / H * 100).toFixed(2) + '%, transparent ' + r.toFixed(1) + 'px, #000 ' + (r + 220).toFixed(1) + 'px)';
+      // 빛이 소실점 쪽으로 오므라들며, 페이지는 가장자리부터 스며든다(가운데 어두운 얼룩이 생기지 않게)
+      var feather = Math.max(220, maxR * 0.7);
+      var r = maxR - o * (maxR + feather);                 // 0이면 빛이 화면을 다 덮고, 1이면 빛이 다 걷힌다
+      var m = 'radial-gradient(circle at 50% ' + (hy / H * 100).toFixed(2) + '%, #000 ' + r.toFixed(1) + 'px, transparent ' + (r + feather).toFixed(1) + 'px)';
       intro.style.webkitMaskImage = m;
       intro.style.maskImage = m;
       intro.style.opacity = String(1 - o * 0.6);
