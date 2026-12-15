@@ -26,7 +26,6 @@
 
 ## 자주 고칠 곳
 
-- **경력 추가:** `index.html`에서 `걸어온 길` 검색 → `<li>` 하나를 복사해 추가
 - **상담 시간:** `index.html`에서 `상담 시간` 검색
 - **업무 분야:** `index.html`에서 `service-card` 검색
 - **색상:** `css/style.css` 맨 위 `:root` 의 변수

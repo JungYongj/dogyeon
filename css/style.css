@@ -230,8 +230,6 @@ address { font-style: normal; }
 .kicker.light { color: var(--gold-soft); }
 .section-title { font-family: var(--serif); font-weight: 600; font-size: clamp(30px, 4vw, 46px); line-height: 1.32; letter-spacing: -.02em; color: var(--forest-900); }
 .section-desc { margin-top: 18px; color: var(--ink-soft); }
-.sub-title { font-family: var(--serif); font-size: 21px; font-weight: 600; color: var(--forest-800); margin-bottom: 22px; display: flex; align-items: center; gap: 12px; }
-.sub-title::after { content: ""; flex: 1; height: 1px; background: var(--paper-3); }
 
 /* ---------- Meaning ---------- */
 .meaning { background:
@@ -306,24 +304,10 @@ address { font-style: normal; }
 .signature { margin-top: 30px !important; font-family: var(--serif); font-size: 24px; color: var(--forest-900) !important; font-weight: 600; }
 .signature span { font-size: 15px; color: var(--ink-mute); font-weight: 400; margin-left: 6px; }
 
-.timeline-wrap { margin-top: 60px; }
-.timeline { position: relative; padding-left: 26px; }
-.timeline::before { content: ""; position: absolute; left: 5px; top: 10px; bottom: 10px; width: 1px; background: linear-gradient(var(--gold), var(--sage-300)); }
-.timeline li { position: relative; display: grid; grid-template-columns: 96px 1fr; gap: 16px; padding: 14px 0; }
-.timeline li::before {
-  content: ""; position: absolute; left: -26px; top: 22px; width: 11px; height: 11px; border-radius: 50%;
-  background: var(--paper-2); border: 2px solid var(--gold);
-}
-.timeline li:first-child::before { background: var(--gold); box-shadow: 0 0 0 5px rgba(180,140,78,.18); }
-.timeline time { font-family: var(--serif); color: var(--gold-deep); font-weight: 600; padding-top: 2px; }
-.timeline p { display: flex; flex-direction: column; }
-.timeline strong { color: var(--forest-900); font-weight: 600; }
-.timeline p span { font-size: 15px; color: var(--ink-mute); }
 @media (max-width: 960px) {
   .profile-grid { grid-template-columns: 1fr; }
   .profile-photo { position: relative; top: 0; max-width: 420px; margin: 0 auto; width: 100%; }
 }
-@media (max-width: 520px) { .timeline li { grid-template-columns: 1fr; gap: 2px; } }
 
 /* ---------- Services ---------- */
 .services { background: var(--paper); }
@@ -357,24 +341,6 @@ address { font-style: normal; }
 .tags li { font-size: 13px; padding: 3px 12px; border-radius: 999px; border: 1px solid var(--paper-3); color: var(--moss-500); transition: border-color .4s, color .4s; }
 @media (max-width: 1024px) { .service-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 640px) { .service-grid { grid-template-columns: 1fr; } }
-
-/* ---------- Promise ---------- */
-.promise {
-  background: var(--forest-900); color: var(--paper);
-  background-image: radial-gradient(ellipse at 80% 0%, rgba(216,178,110,.12), transparent 50%), radial-gradient(ellipse at 0% 100%, rgba(91,122,95,.3), transparent 55%);
-}
-.promise .section-title { color: var(--paper); }
-.promise-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border-top: 1px solid rgba(246,242,233,.14); }
-.promise-item { padding: 44px 36px 10px; position: relative; }
-.promise-item + .promise-item { border-left: 1px solid rgba(246,242,233,.14); }
-.promise-num { font-family: var(--serif); font-size: 15px; color: var(--gold-soft); letter-spacing: .2em; }
-.promise-item h3 { font-family: var(--serif); font-size: 26px; font-weight: 600; margin: 14px 0 14px; }
-.promise-item p { color: rgba(246,242,233,.72); font-size: 16px; }
-@media (max-width: 860px) {
-  .promise-grid { grid-template-columns: 1fr; }
-  .promise-item { padding: 34px 4px; }
-  .promise-item + .promise-item { border-left: 0; border-top: 1px solid rgba(246,242,233,.14); }
-}
 
 /* ---------- Process ---------- */
 .process { background: var(--paper-2); }
@@ -650,11 +616,6 @@ body::after {
   .nav-cta { height: 52px; padding: 0 32px; font-size: 16px; }
   .nav ul { gap: 26px; }
 }
-
-/* 세 가지 약속: 균형 잡힌 구분선, 외곽선 숫자 */
-.promise-item { padding: 48px 40px; }
-.promise-num { font-size: 44px; line-height: 1; letter-spacing: 0; color: transparent; -webkit-text-stroke: 1px var(--gold-soft); }
-@media (max-width: 860px) { .promise-item { padding: 36px 4px; } }
 
 /* 업무 카드: 덜 무겁게, 상단 금선 */
 .service-card:hover::before { opacity: .96; }
