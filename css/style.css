@@ -277,8 +277,8 @@ address { font-style: normal; }
   content: "道"; position: absolute; left: -2vw; bottom: -8vw; font-family: var(--serif); font-weight: 700;
   font-size: 36vw; line-height: 1; color: rgba(39,70,58,.04); pointer-events: none;
 }
-.profile-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(40px, 7vw, 96px); align-items: start; }
-.profile-photo { position: relative; position: sticky; top: calc(var(--header-h) + 30px); }
+.profile-grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(40px, 6vw, 88px); align-items: start; }
+.profile-photo { position: relative; position: sticky; top: calc(var(--header-h) + 30px); width: 100%; max-width: 340px; justify-self: end; }
 .photo-frame {
   position: relative; border-radius: 200px 200px var(--radius) var(--radius); overflow: hidden;
   box-shadow: var(--shadow-lg); background: var(--paper-3); aspect-ratio: 3 / 4;
@@ -286,14 +286,14 @@ address { font-style: normal; }
 .photo-frame img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; transition: transform 1.2s var(--ease); }
 .profile-photo:hover img { transform: scale(1.03); }
 .photo-frame .figcap {
-  position: absolute; inset: auto 0 0; padding: 90px 28px 26px; color: var(--paper);
+  position: absolute; inset: auto 0 0; padding: 70px 24px 22px; color: var(--paper);
   background: linear-gradient(to top, rgba(15,31,23,.96) 0%, rgba(15,31,23,.86) 40%, rgba(15,31,23,0) 100%);
   display: flex; flex-direction: column;
 }
 .cap-role { font-size: 13px; letter-spacing: .2em; color: var(--gold-pale); }
-.cap-name { font-family: var(--serif); font-size: 30px; font-weight: 600; }
+.cap-name { font-family: var(--serif); font-size: 26px; font-weight: 600; }
 .cap-name em { font-style: normal; font-size: .55em; font-weight: 400; opacity: .75; margin-left: 6px; letter-spacing: .1em; }
-.photo-leaf { position: absolute; width: 74px; height: 74px; right: -22px; top: 40px; color: var(--moss-500); transform: rotate(18deg); filter: drop-shadow(0 8px 14px rgba(0,0,0,.15)); }
+.photo-leaf { position: absolute; width: 60px; height: 60px; right: -18px; top: 40px; color: var(--moss-500); transform: rotate(18deg); filter: drop-shadow(0 8px 14px rgba(0,0,0,.15)); }
 .photo-frame::after { content: ""; position: absolute; inset: 12px; border: 1px solid rgba(239,217,166,.35); border-radius: 190px 190px 8px 8px; pointer-events: none; }
 
 .greeting p { color: var(--ink-soft); margin-bottom: 18px; }
@@ -306,7 +306,7 @@ address { font-style: normal; }
 
 @media (max-width: 960px) {
   .profile-grid { grid-template-columns: 1fr; }
-  .profile-photo { position: relative; top: 0; max-width: 420px; margin: 0 auto; width: 100%; }
+  .profile-photo { position: relative; top: 0; max-width: 270px; margin: 0 auto; width: 100%; justify-self: center; }
 }
 
 /* ---------- Services ---------- */
