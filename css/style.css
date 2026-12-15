@@ -431,6 +431,9 @@ address { font-style: normal; }
 a.c-value:hover { color: var(--gold-deep); }
 .c-value.strong { font-family: var(--serif); font-size: 22px; font-weight: 700; }
 .contact-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 32px; }
+.btn-kakao { grid-column: 1 / -1; background: #fee500; color: rgba(0,0,0,.85); }
+.btn-kakao:hover { background: #f5d900; }
+.btn-kakao svg { fill: #191919; stroke: none; }
 @media (max-width: 960px) { .contact-grid { grid-template-columns: 1fr; } }
 @media (max-width: 420px) { .contact-actions { grid-template-columns: 1fr; } }
 
